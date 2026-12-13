@@ -1,10 +1,10 @@
 /** massing-render の数字（リポジトリで数えた値。更新した日も書く）。 */
 export const figures = {
   asOf: "2026年12月",
-  tests: 544,
+  tests: 551,
   blenderTests: 12,
   adrs: 11,
-  bugs: 16,
+  bugs: 23,
   stage: "4a",
   stages: 6,
 };
