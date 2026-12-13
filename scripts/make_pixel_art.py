@@ -225,6 +225,26 @@ def main() -> None:
         assert ok
         (OUT / f"{name}.png").write_bytes(buf.tobytes())
         print(f"{name}.png {rgba.shape[1]} x {rgba.shape[0]}")
+    _og(draw(DAY))
+
+
+def _og(rgba: np.ndarray) -> None:
+    """共有のときの絵（1200 x 630）: 打ち放しの地に、昼の絵を整数倍で置き、下に黄色の帯。"""
+    w, h = 1200, 630
+    k = max(1, min((w - 80) // rgba.shape[1], (h - 100) // rgba.shape[0]))
+    art = cv2.resize(rgba, None, fx=k, fy=k, interpolation=cv2.INTER_NEAREST)
+    canvas = np.zeros((h, w, 3), np.uint8)
+    canvas[:] = (0xD8, 0xD8, 0xD4)
+    canvas[h - 24 :, :] = (0xFF, 0xE6, 0x00)
+    ah, aw = art.shape[:2]
+    y0, x0 = (h - 24 - ah) // 2, (w - aw) // 2
+    a = art[..., 3:4].astype(np.float32) / 255
+    region = canvas[y0 : y0 + ah, x0 : x0 + aw]
+    region[:] = (art[..., :3] * a + region * (1 - a)).astype(np.uint8)
+    ok, buf = cv2.imencode(".png", cv2.cvtColor(canvas, cv2.COLOR_RGB2BGR))
+    assert ok
+    (OUT.parent / "og.png").write_bytes(buf.tobytes())
+    print(f"og.png {w} x {h}（{k} 倍）")
 
 
 if __name__ == "__main__":
