@@ -1,0 +1,306 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import eye from "../../assets/massing-render/roadside_store_eye_front.jpg";
+import aerial from "../../assets/massing-render/roadside_store_aerial_se.jpg";
+import white from "../../assets/massing-render/white_office_eye_corner.jpg";
+import whiteAerial from "../../assets/massing-render/white_office_aerial_sw.jpg";
+import named from "../../assets/massing-render/white_office_eye_corner_named.jpg";
+import storeNamed from "../../assets/massing-render/roadside_store_eye_front_named.jpg";
+import annotated from "../../assets/massing-render/white_office_annotated.jpg";
+import numbered from "../../assets/massing-render/white_office_checkback_numbered.jpg";
+import compare from "../../assets/massing-render/white_office_aerial_sw_compare.jpg";
+import zoom from "../../assets/massing-render/white_office_A-21_zoom.jpg";
+import { figures, repo } from "../../data/massing-render";
+
+const flow = [
+  { cmd: "intake", text: "資料フォルダを一覧にする" },
+  { cmd: "pdf", text: "図面から寸法を読む" },
+  { cmd: "check", text: "根拠と法令を確かめる" },
+  { cmd: "render", text: "パースを書き出す" },
+  { cmd: "checkback", text: "手書きの指摘を読む" },
+  { cmd: "compare", text: "直した版と並べる" },
+];
+
+const points = [
+  {
+    title: "値には、根拠の資料を持たせる",
+    text: "高さ 19.5 m なら「A-31: 断面 最高の軒」のように、すべての値に出どころを書き、別の図面（A-21 南立面）でも突き合わせる。根拠のない値、打合せで仮に決めた値は、check が機械的に洗い出す。読んでいない資料を根拠にすると止める。",
+    code: "src/massing_render/config/sourced.py",
+  },
+  {
+    title: "形の計算は Blender の外で、手計算と比べる",
+    text: "面積・建ぺい率・容積率・カメラ・太陽の位置は Python で計算し、Blender には置くだけの scene.json を渡す。正解は手で計算した表で、境界の値（上限ちょうど、敷地の辺に接する建物）も試す。",
+    code: "src/massing_render/geometry/",
+  },
+  {
+    title: "事故は、再現するテストを先に書く",
+    text: "同じフォルダに書き出し直すと、古い絵が新しい名前で残る・最後の良い絵が消える。こうした事故を1つずつテストで再現してから、退けて・書いて・失敗したら戻す片付けを作った。",
+    code: "src/massing_render/render/outputs.py",
+  },
+  {
+    title: "指摘は、画素から読み戻す",
+    text: "縮小・JPEG・余白つき・画面の写しで返ってきた絵を元の絵に合わせ（伸ばすか、SIFT と回転・拡大・平行移動だけの合わせ）、書き込みを1つずつ取り出す。下の部品は、部品ごとに色を変えて書き出した絵から引く。",
+    code: "src/massing_render/checkback.py",
+  },
+  {
+    title: "図面は、線の座標で読む",
+    text: "CAD の PDF は画像の目分量でなく、線の座標から寸法を出す。回ったページ、横倒しの図面、縮尺が2つあるページ、文字を囲む枠の線、分かれて書き出された破線、斜めの辺を、それぞれテストで再現した。",
+    code: "src/massing_render/pdf/",
+  },
+];
+
+const stack = ["Python 3.12", "Blender 5.3（画面なし）", "pydantic", "shapely", "NumPy", "OpenCV", "Pillow", "pdfplumber", "pypdfium2", "pytest", "mypy", "ruff", "GitHub Actions"];
+---
+
+<Base
+  title="massing-render — t1009"
+  description="建物の条件ファイルから、Blender を画面なしで動かして竣工イメージのパースを書き出す Python の道具。根拠の確かめ、手書きの指摘の読み戻し、図面 PDF の読み取りまで。"
+>
+  <section class="band head">
+    <div class="wrap">
+      <p class="label"><a href={`${import.meta.env.BASE_URL}#works`}>作品</a> / massing-render</p>
+      <h1>massing-render</h1>
+      <p class="lede">
+        建物の条件ファイル（YAML）から、Blender を画面なしで動かして竣工イメージのパースを書き出す Python の道具。業務で感じた課題をもとに、自分で書いた仕様書から一から個人で作った。見本の物件はすべて架空。
+      </p>
+      <div class="actions">
+        <a class="btn" href={repo}>GitHub のリポジトリ</a>
+        <a class="btn ghost" href={`${repo}/blob/main/README.en.md`}>README (English)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gallery">
+    <div class="wrap shots">
+      <figure class="big">
+        <Image class="frame" src={eye} alt="ロードサイドの店舗を目の高さから見たパース。ガラスの正面、庇、ポール看板、駐車場" widths={[640, 1000, 1280]} sizes="(min-width: 900px) 66vw, 100vw" />
+        <figcaption class="label">目の高さ（ロードサイドの店舗）</figcaption>
+      </figure>
+      <figure>
+        <Image class="frame" src={aerial} alt="ロードサイドの店舗の鳥瞰。駐車場の区画と周りの道路" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
+        <figcaption class="label">鳥瞰</figcaption>
+      </figure>
+      <figure>
+        <Image class="frame" src={white} alt="白模型の事務所を目の高さから見たパース。5階建ての白い箱" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
+        <figcaption class="label">白模型（基本計画の段階）</figcaption>
+      </figure>
+      <figure>
+        <Image class="frame" src={whiteAerial} alt="白模型の事務所の鳥瞰。塔屋と周りの建物" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
+        <figcaption class="label">白模型の鳥瞰</figcaption>
+      </figure>
+      <figure>
+        <Image class="frame" src={named} alt="名前つきパース。部品ごとに名前の札が付いている" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
+        <figcaption class="label">名前つきパース（指摘を「どの部品か」で返してもらうため）</figcaption>
+      </figure>
+      <figure>
+        <Image class="frame" src={storeNamed} alt="ロードサイドの店舗の名前つきパース。看板・庇・駐車場の部品ごとに名前の札が付いている" widths={[480, 800]} sizes="(min-width: 900px) 33vw, 100vw" />
+        <figcaption class="label">名前つきパース（店舗）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap">
+      <h2 class="dot">資料から、修正の往復まで</h2>
+      <ol class="flow">
+        {
+          flow.map((f) => (
+            <li>
+              <code>{f.cmd}</code>
+              <span>{f.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="pair">
+        <figure>
+          <Image class="frame" src={annotated} alt="名前つきパースの鳥瞰に、赤いペンで庇を丸で囲み、塔屋へ矢印を引き、「ここに植栽」と書き込んだ絵。余白つきで縮小した JPEG" widths={[480, 960]} sizes="(min-width: 900px) 50vw, 100vw" />
+          <figcaption class="label">返ってきた手書きの指摘（余白つき・縮小・JPEG）</figcaption>
+        </figure>
+        <figure>
+          <Image class="frame" src={numbered} alt="checkback が書き込みを3つ取り出し、番号 1〜3 を振った絵" widths={[480, 960]} sizes="(min-width: 900px) 50vw, 100vw" />
+          <figcaption class="label">checkback: 書き込みに番号を振り、下の部品を表にする</figcaption>
+        </figure>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>番号</th><th>下の部品</th><th>位置</th></tr></thead>
+          <tbody>
+            <tr><td>[1]</td><td>penthouse、roof_main</td><td>上</td></tr>
+            <tr><td>[2]</td><td>なし（近いのは north_bldg）</td><td>左上</td></tr>
+            <tr><td>[3]</td><td>entrance_canopy、streetlight_01、utility_pole_01</td><td>中央</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="wide">
+        <Image class="frame" src={compare} alt="指摘を受けて庇を延ばし塔屋を上げた版を、前の版と左右に並べた絵" widths={[800, 1600]} sizes="100vw" />
+        <figcaption class="label">compare: 直した版（庇の出 2.5 → 4 m、塔屋 +1 m）と前の版を並べる</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">図面 PDF から寸法を読む</h2>
+      <div class="pdf">
+        <figure>
+          <Image class="frame" src={zoom} alt="南立面図の範囲を拡大した絵。メートルの目盛りと、線の番号 H1、V1 などが付いている" widths={[800, 1600]} sizes="(min-width: 900px) 62vw, 100vw" />
+          <figcaption class="label">縦の紙に /Rotate 90 の南立面図。青は実線、灰色は文字の枠かもしれない線</figcaption>
+        </figure>
+        <div class="readout">
+          <p>縮尺 1/200 は図面の文字から読む。GL からの高さは、線の座標の差で出す。</p>
+          <dl>
+            <div><dt>RFL</dt><dd>19.5<small> m</small></dd></div>
+            <div><dt>パラペット天端</dt><dd>20.6<small> m</small></dd></div>
+            <div><dt>塔屋のパラペット天端</dt><dd>23.5<small> m</small></dd></div>
+          </dl>
+          <p class="label">条件ファイルの値と同じになることを、通しのテストで確かめている。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap">
+      <h2 class="dot">確かめ方</h2>
+      <div class="points">
+        {
+          points.map((p) => (
+            <article>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <a class="label" href={`${repo}/tree/main/${p.code}`}>{p.code}</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap role">
+      <div>
+        <h2 class="dot">Claude Code との分担</h2>
+        <p>
+          仕様書と開発の決まりを書き、全体の設計・部品の選び方・段階の分け方を決め、段階ごとに結果（絵・表・テスト）を見て次へ進むかを決めたのが自分。Claude Code は決まりの中でテスト・コード・設計の記録を書き、段階ごとに止まって報告した。
+        </p>
+        <p>
+          たとえば、PDF の回ったページの読み方と見本の図面の作り方で同じ種類の思い込みがあり、2つが打ち消し合って数字だけは合っていたことがある（BUG-004）。拡大画像を見て気づき、落ちるテストを書いてから直した。
+        </p>
+      </div>
+      <dl class="figs">
+        <div><dt>テスト（Blender なし）</dt><dd>{figures.tests}</dd></div>
+        <div><dt>Blender を使うテスト</dt><dd>{figures.blenderTests}</dd></div>
+        <div><dt>設計の記録（ADR）</dt><dd>{figures.adrs}</dd></div>
+        <div><dt>バグ台帳</dt><dd>{figures.bugs}</dd></div>
+      </dl>
+    </div>
+    <p class="wrap label asof">{figures.asOf} 時点。CI は Ubuntu と Windows、Python 3.12 と 3.13 で回す。</p>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap">
+      <h2 class="dot">使っている部品</h2>
+      <ul class="stack">{stack.map((s) => <li class="tag">{s}</li>)}</ul>
+      <p class="label credit">素材は Poly Haven（CC0）。リポジトリには入れず、初回の書き出しで取ってくる。</p>
+    </div>
+  </section>
+
+  <section class="band en">
+    <div class="wrap">
+      <h2>In English</h2>
+      <p>
+        massing-render is a Python CLI that turns a building's condition file (YAML) into completion perspectives by running Blender headless. Every value carries its source document; zoning numbers are checked against hand-calculated tables. Hand-drawn review marks are read back from returned images and mapped to the parts under them, and dimensions are read from vector drawing PDFs by their coordinates. It was built from scratch on the author's own time, starting from problems they ran into at work, from a specification they wrote themselves, and written with Claude Code under explicit rules: stage-by-stage approval, tests first with independent answers, and a bug ledger with a regression test for every bug.
+      </p>
+      <a class="btn ghost" href={`${repo}/blob/main/README.en.md`}>Read the English README</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head .wrap { display: grid; gap: 22px; }
+  h1 { font-size: clamp(36px, 5vw, 52px); }
+  .lede { font-size: 17px; max-width: 42em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 28px; }
+  figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+
+  .gallery { padding-top: 0; }
+  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+  .shots .big { grid-column: span 2; grid-row: span 2; }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding: 0;
+    margin: 0 0 40px;
+    list-style: none;
+  }
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 14px 18px 14px 14px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    margin-right: 14px;
+  }
+  .flow li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    background: var(--ink);
+    clip-path: polygon(0 0, 50% 0, 50% 25%, 75% 25%, 75% 50%, 100% 50%, 100% 50%, 75% 50%, 75% 75%, 50% 75%, 50% 100%, 0 100%, 0 75%, 25% 75%, 25% 25%, 0 25%);
+  }
+  .flow code { font: 400 16px/1.2 var(--pixel); }
+  .flow span { font-size: 14px; line-height: 1.5; color: var(--sub); }
+
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .scroll { overflow-x: auto; margin: 28px 0 36px; }
+  table { border-collapse: collapse; width: 100%; background: var(--bg); border: 2px solid var(--line); font-size: 15px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--plane); }
+  th { font: 400 14px/1.4 var(--pixel); border-bottom: 2px solid var(--line); }
+  th:first-child, td:first-child, th:last-child, td:last-child { white-space: nowrap; }
+
+  .pdf { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .readout { display: grid; gap: 18px; }
+  .readout dl, .figs { margin: 0; display: grid; gap: 0; }
+  .readout dl div, .figs div { border-top: 2px solid var(--line); padding: 10px 0 6px; }
+  dt { font: 400 13px/1.4 var(--pixel); color: var(--sub); }
+  dd { margin: 0; font: 400 clamp(32px, 3.6vw, 46px)/1.1 var(--pixel); }
+  dd small { font-size: 0.45em; color: var(--sub); }
+  .readout dl div:first-child dd { box-shadow: inset 0 -0.32em 0 var(--accent); display: inline-block; color: #1a1a19; padding-inline: 2px; }
+  @media (prefers-color-scheme: dark) { .readout dl div:first-child dd { color: var(--ink); box-shadow: inset 0 -0.18em 0 var(--accent); } }
+
+  .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+  .points article { display: grid; gap: 10px; align-content: start; border-top: 2px solid var(--line); padding-top: 16px; }
+  .points h3 { font-size: 20px; }
+  .points a { overflow-wrap: anywhere; }
+
+  .role { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .role > div { display: grid; gap: 16px; }
+  .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .asof { margin-top: 28px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .credit { margin-top: 20px; }
+  .en .wrap { display: grid; gap: 20px; max-width: 900px; margin-inline: auto; }
+  .en p { color: var(--sub); }
+
+  @media (max-width: 900px) {
+    .shots, .pair, .pdf, .points, .role { grid-template-columns: minmax(0, 1fr); }
+    .shots .big { grid-column: auto; grid-row: auto; }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
+    .flow li:nth-child(2n)::after { display: none; }
+  }
+  @media (max-width: 480px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li::after { display: none; }
+  }
+</style>

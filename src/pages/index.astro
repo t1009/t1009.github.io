@@ -1,0 +1,150 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Office from "../components/Office.astro";
+import named from "../assets/massing-render/white_office_eye_corner_named.jpg";
+import { figures, repo } from "../data/massing-render";
+
+const base = import.meta.env.BASE_URL;
+const rules = [
+  {
+    title: "仕様と決まりを先に書く",
+    text: "何を作るかは仕様書に、どう作るかは開発の決まり（AGENTS.md）に書く。設計・部品・段階の分け方は自分で決め、段階ごとに結果を見て次へ進む。",
+  },
+  {
+    title: "正解は手で計算する",
+    text: "面積・建ぺい率・容積率は、手で計算した正解表でテストする。コードの出力を正解にしない。事故は、再現するテストを先に書いてから防ぐ。",
+  },
+  {
+    title: "バグは台帳に残す",
+    text: "直す前に落ちるテストを書き、バグ台帳に「何が・いつ・どう直したか」を残す。判断は ADR に、判断に使う数字は根拠と一緒に一覧にする。",
+  },
+];
+---
+
+<Base
+  title="t1009"
+  description="建物の条件から、パースと確かめをつくる道具を書いています。AI エージェント（Claude Code）と、決まりを決めて作っています。"
+>
+  <section class="band hero">
+    <div class="wrap grid">
+      <div class="copy">
+        <p class="label">t1009 の作品</p>
+        <h1>建物の条件から、<br />パースと確かめを<br />つくる道具。</h1>
+        <p class="lede">
+          条件ファイルを書けば、法令の確かめと竣工イメージのパースができる。返ってきた手書きの指摘も、図面の寸法も読み戻す。そういう道具を、AI エージェント（Claude Code）と決まりを決めて作っています。
+        </p>
+        <p class="en">Tools that turn a building's conditions into perspectives and checks, built with Claude Code by explicit rules.</p>
+        <div class="actions">
+          <a class="btn" href={`${base}works/massing-render/`}>massing-render を見る</a>
+          <a class="btn ghost" href={repo}>GitHub</a>
+        </div>
+      </div>
+      <figure class="art">
+        <Office />
+        <figcaption class="label">
+          見本の「白模型の事務所」を、条件ファイルの寸法どおりに描いたドット絵。黄色の丸は、返ってきた絵に書き込まれた指摘。
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band plane" id="works">
+    <div class="wrap">
+      <h2 class="dot">作品</h2>
+      <article class="work">
+        <a class="shot frame" href={`${base}works/massing-render/`}>
+          <Image src={named} alt="白模型の事務所の名前つきパース。部品ごとに名前の札が付いている" widths={[480, 800, 1200]} sizes="(min-width: 900px) 58vw, 100vw" />
+        </a>
+        <div class="about">
+          <h3>massing-render</h3>
+          <p>
+            建物の条件ファイル（YAML）から、Blender を画面なしで動かして竣工イメージのパースを書き出す。値ごとに根拠の資料を持たせて法令を確かめ、手書きの指摘を画素から読み戻し、図面 PDF から寸法を読む。
+          </p>
+          <ul class="tags">
+            {["Python", "Blender", "OpenCV", "shapely", "pdfplumber", "pytest", "mypy"].map((t) => <li class="tag">{t}</li>)}
+          </ul>
+          <dl class="figs">
+            <div><dt>テスト</dt><dd>{figures.tests}</dd></div>
+            <div><dt>設計の記録</dt><dd>{figures.adrs}</dd></div>
+            <div><dt>段階</dt><dd>{figures.stage}<small>/{figures.stages}</small></dd></div>
+          </dl>
+          <a class="btn" href={`${base}works/massing-render/`}>作品のページへ</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">AI エージェントと、決まりを決めて作る</h2>
+      <p class="intro">
+        コードは Claude Code と一緒に書いている。任せきりにしないために、先に決まりを書き、その中で作らせ、段階ごとに止めて確かめる。
+      </p>
+      <ol class="rules">
+        {
+          rules.map((r) => (
+            <li>
+              <h3>{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="label asof">数字は {figures.asOf} 時点。テストは Blender なしの数（ほかに Blender を使うテストが {figures.blenderTests}）。</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+  }
+  .copy { display: grid; gap: 22px; }
+  h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.15; }
+  .lede { font-size: 17px; max-width: 34em; }
+  .en { color: var(--sub); font-size: 15px; max-width: 34em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 6px; }
+  .art { margin: 0; display: grid; gap: 12px; justify-items: center; }
+  .art figcaption { max-width: 40em; }
+
+  h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 28px; }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .shot { display: block; transition: transform 0.08s steps(2); }
+  .shot:hover { transform: translate(-2px, -2px); }
+  .about { display: grid; gap: 18px; }
+  .about h3 { font-size: clamp(28px, 3vw, 40px); }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  .figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 2px solid var(--line); }
+  .figs div { padding: 12px 0 4px; }
+  .figs dt { font: 400 13px/1.4 var(--pixel); color: var(--sub); }
+  .figs dd { margin: 0; font: 400 clamp(30px, 3.4vw, 44px)/1.1 var(--pixel); }
+  .figs small { font-size: 0.5em; color: var(--sub); }
+
+  .intro { max-width: 44em; margin-bottom: 36px; }
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  .rules li { border-top: 2px solid var(--line); padding-top: 18px; display: grid; gap: 10px; align-content: start; }
+  .rules h3 { font-size: 20px; }
+  .asof { margin-top: 32px; }
+
+  @media (max-width: 860px) {
+    .grid, .work { grid-template-columns: minmax(0, 1fr); }
+    .art { order: -1; }
+    .rules { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

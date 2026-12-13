@@ -1,0 +1,22 @@
+---
+/** 白模型の事務所のドット絵（scripts/make_pixel_art.py が作る）。暗い表示では夜の絵にする。 */
+const base = import.meta.env.BASE_URL;
+const w = 349;
+const h = 241;
+---
+
+<picture class="office">
+  <source srcset={`${base}pixel/office-night.png`} media="(prefers-color-scheme: dark)" />
+  <img
+    class="pixel"
+    src={`${base}pixel/office-day.png`}
+    width={w * 2}
+    height={h * 2}
+    alt="白模型の事務所のドット絵。5階建ての箱と塔屋、エントランスの庇、前面道路。塔屋が黄色の丸で囲まれ、番号 1 の札が付いている"
+  />
+</picture>
+
+<style>
+  .office { display: block; width: 100%; }
+  .office img { width: min(100%, 698px); margin-inline: auto; }
+</style>
