@@ -41,7 +41,7 @@ const points = [
   {
     title: "指摘は、画素から読み戻す",
     text: "縮小・JPEG・余白つき・画面の写しで返ってきた絵を元の絵に合わせ（伸ばすか、SIFT と回転・拡大・平行移動だけの合わせ）、書き込みを1つずつ取り出す。下の部品は、部品ごとに色を変えて書き出した絵から引く。",
-    code: "src/massing_render/checkback.py",
+    code: "src/massing_render/checkback/",
   },
   {
     title: "図面は、線の座標で読む",
@@ -74,7 +74,7 @@ const stack = ["Python 3.12", "Blender 5.3（画面なし）", "pydantic", "shap
   <section class="band gallery">
     <div class="wrap shots">
       <figure class="big">
-        <Image class="frame" src={eye} alt="ロードサイドの店舗を目の高さから見たパース。ガラスの正面、庇、ポール看板、駐車場" widths={[640, 1000, 1280]} sizes="(min-width: 900px) 66vw, 100vw" />
+        <Image class="frame" src={eye} alt="ロードサイドの店舗を目の高さから見たパース。ガラスの正面、庇、ポール看板、駐車場" widths={[640, 1000, 1280]} sizes="(min-width: 1240px) 1240px, 100vw" />
         <figcaption class="label">目の高さ（ロードサイドの店舗）</figcaption>
       </figure>
       <figure>
@@ -230,8 +230,13 @@ const stack = ["Python 3.12", "Blender 5.3（画面なし）", "pydantic", "shap
   figure { margin: 0; display: grid; gap: 10px; align-content: start; }
 
   .gallery { padding-top: 0; }
-  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
-  .shots .big { grid-column: span 2; grid-row: span 2; }
+  /* 大きい1枚を全幅に、続けて 3 枚・2 枚。並ぶ絵は縦横比をそろえて切る */
+  .shots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 24px; }
+  .shots figure { grid-column: span 2; }
+  .shots .big { grid-column: 1 / -1; }
+  .shots figure:nth-child(n + 5) { grid-column: span 3; }
+  .shots figure:not(.big) :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
+  .shots figure:nth-child(n + 5) :global(img) { aspect-ratio: 16 / 9; }
 
   .flow {
     display: grid;
@@ -298,7 +303,7 @@ const stack = ["Python 3.12", "Blender 5.3（画面なし）", "pydantic", "shap
 
   @media (max-width: 900px) {
     .shots, .pair, .pdf, .points, .role { grid-template-columns: minmax(0, 1fr); }
-    .shots .big { grid-column: auto; grid-row: auto; }
+    .shots figure, .shots .big, .shots figure:nth-child(n + 5) { grid-column: 1 / -1; }
     .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
     .flow li:nth-child(2n)::after { display: none; }
   }
