@@ -20,6 +20,12 @@ main に push すると `.github/workflows/deploy.yml` が書き出して Pages 
 python scripts/make_pixel_art.py   # public/pixel/office-day.png・office-night.png
 ```
 
+ロゴとファビコンのカモは、別に作っているゲーム kamocup のアイコンのカモを 1 マスずつ写したもの（16 × 15 マス）。`scripts/make_logo.py` にドットの並びを書いてあり、SVG と 180 px のホーム画面のアイコンを作る。
+
+```sh
+python scripts/make_logo.py        # public/kamo.svg・favicon.svg・apple-touch-icon.png
+```
+
 作品の画像（`src/assets/massing-render/`）は massing-render の `docs/images/` の写し。見本の物件はすべて架空。
 
 ## 書体
