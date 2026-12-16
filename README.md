@@ -28,8 +28,6 @@ python scripts/make_logo.py        # public/kamo.svg・favicon.svg・apple-touch
 
 作品の画像（`src/assets/massing-render/`）は massing-render の `docs/images/` の写し。見本の物件はすべて架空。
 
-KAMO CUP の画像は、公開しているリポジトリ（t1009/kamo-cup）の `media/` と、公開中のページの OGP 画像の写し。
-
 ネギ部屋の画像は、公開中のページ（negi.kamocup.app）を Playwright で動かして撮ったもの。部屋の絵（`public/works/negi-beya/`）は 4 倍で描かれた画面を 160 × 100 マスに戻して置き、`image-rendering: pixelated` で拡大する。題字の絵（`src/assets/negi-beya/title.png`）はネギ部屋の OGP 画像。
 
 ## 書体
