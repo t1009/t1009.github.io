@@ -1,0 +1,246 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import notes from "../../assets/negi-beya/room-notes.png";
+import card from "../../assets/negi-beya/card.png";
+import { figures, play } from "../../data/negi-beya";
+
+const base = import.meta.env.BASE_URL;
+const pixel = (name: string) => `${base}works/negi-beya/${name}.png`;
+
+const rooms = [
+  { name: "room-morning", alt: "朝の部屋。窓の外は日の出の空で、プランターにネギの芽が出ている", caption: "朝。窓の空は、東京の日の出の時刻で変わる" },
+  { name: "room-grown", alt: "昼の部屋。プランターのネギが育ち、とれごろになっている", caption: "とれごろのネギ。ふだんは 40 分で育つ" },
+  { name: "room-night", alt: "夜の部屋。窓の外は星と月、電灯がともっている", caption: "夜。月は本物の満ち欠けと位置" },
+];
+
+const cycle = [
+  { step: "水やり", text: "じょうろでプランターに" },
+  { step: "うたた寝", text: "座布団で眠るあいだに育つ" },
+  { step: "抜く", text: "とれごろに 1 本ずつ" },
+  { step: "かごへ", text: "背負って運ぶ" },
+];
+
+const points = [
+  {
+    title: "画面の隅に浮かべる",
+    text: "パソコンの Chrome・Edge では、Document Picture-in-Picture で部屋を小さな窓にし、作業中の画面の隅に置いておける。付箋の帯ごと浮かぶ。いないあいだの分は、開いたときにまとめて進む（12 時間ぶんまで）。",
+  },
+  {
+    title: "付箋は、仕事の役に立つように",
+    text: "浮かべた窓はいつも手前にあるので、付箋のメモ置き場にした（3 枚・1 枚 20 字まで）。時刻つきの付箋は、5 分前からカモが掲げて知らせる。中身はブラウザの中だけに置いてどこにも送らず、ネギの数とは結びつけない（仕事をしたからえらい、という作りにしない）。",
+  },
+  {
+    title: "時計・カレンダー・窓の外は本物",
+    text: "時計とカレンダーは本物の日時、窓の空は日の出・日の入りの時刻、月は満ち欠けと昇る位置まで合わせる（suncalc）。夜 23 時から朝 6 時半はカモも眠り、ネギも止まる。",
+  },
+  {
+    title: "絵は、文字の格子で持つ",
+    text: "部屋は 160 × 100 マス、色は 28 色だけ。絵は 1 マスを 1 文字で書いた JSON に置き、後から人が直せるようにした。拡大は整数倍で、ぼかしもグラデーションも使わない。画像生成 AI は使わない。",
+  },
+  {
+    title: "絵は、2 人のレビューを重ねる",
+    text: "描いたら、流れを知らない別のエージェント 2 人に見せる。「事実の係」は本物と食い違っていないかを出典つきで（ネギの白い部分は土寄せで埋まる、眠るカルガモは首を回してくちばしを背中に差しこむ）。「かわいさの係」は小さな窓で読めるかを辛口で。直してまた頼み、デフォルメとして残すものは理由を書いて残す。",
+  },
+  {
+    title: "計算と絵を、層で分ける",
+    text: "ゲームの計算（時刻だけで決まる）、絵を描く前の計算、描くところを分け、内側が外側を読まないことを dependency-cruiser で止める。計算はテストを先に書く。型・書き方・重複・使っていないファイルの確かめを、コミットのたびに流す。",
+  },
+];
+
+const stack = ["TypeScript", "Vite", "Vitest", "ESLint（typescript-eslint strict）", "Prettier", "dependency-cruiser", "knip", "jscpd", "lefthook", "valibot", "suncalc", "Document Picture-in-Picture", "Web Audio", "Cloudflare Workers"];
+---
+
+<Base
+  title="ネギ部屋 — t1009"
+  description="仕事のあいだ、画面の隅にカモの部屋を浮かべておくブラウザの放置ゲーム。カモがネギを育て、付箋のメモも預かる。ドット絵は 1 マスずつ文字で書き、本物と食い違わないようにレビューを重ねた。"
+>
+  <section class="band head">
+    <div class="wrap">
+      <p class="label"><a href={`${base}#works`}>作品</a> / ネギ部屋</p>
+      <h1>ネギ部屋</h1>
+      <p class="lede">
+        仕事のあいだ、画面の隅にカモの部屋を浮かべておくブラウザの放置ゲーム（試作）。窓辺のプランターでカモがネギを育て、付箋のメモも預かって、時刻が来たら掲げて知らせる。登録なし・無料。
+      </p>
+      <div class="actions">
+        <a class="btn" href={play}>遊ぶ（negi.kamocup.app）</a>
+      </div>
+      <p class="label">パソコンの Chrome か Edge なら「画面の隅に浮かべる」で小さな窓にできる。ソースは公開していない。</p>
+    </div>
+  </section>
+
+  <section class="band gallery">
+    <div class="wrap shots">
+      <figure class="big">
+        <Image class="frame" src={notes} alt="カモの部屋。壁に付箋が 2 枚貼られ、カモが「もうすぐ 10:03 見積もりを送る」の付箋を掲げている。下に付箋の帯" widths={[680, 1360]} sizes="(min-width: 1240px) 1240px, 100vw" />
+        <figcaption class="label">付箋を 2 枚書いたところ。時刻の 5 分前から、カモが付箋を掲げて知らせる</figcaption>
+      </figure>
+      {
+        rooms.map((r) => (
+          <figure>
+            <img class="frame pixel" src={pixel(r.name)} alt={r.alt} width="160" height="100" loading="lazy" />
+            <figcaption class="label">{r.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap">
+      <h2 class="dot">1 周 40 分</h2>
+      <ol class="flow">
+        {
+          cycle.map((c) => (
+            <li>
+              <b>{c.step}</b>
+              <span>{c.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="pair">
+        <figure>
+          <Image class="frame" src={card} alt="きょうの部屋カード。来たカモの絵と、羽の色・名前・性格・来た日時の文。下に画像をコピー・保存・共有のボタン" widths={[760, 1520]} sizes="(min-width: 900px) 50vw, 100vw" />
+          <figcaption class="label">きょうの部屋カード。画像はブラウザの中で作り、Discord などにそのまま貼れる</figcaption>
+        </figure>
+        <div class="note">
+          <p>カモは 1 羽ずつ、羽の色（かるがも・まがも・しろ・ゆめいろ・きんいろ）と性格、帽子の帯とかざりが違う。とったネギの本数で帽子のかざりがもらえ、窓を押すと、季節と時間帯で来るもの（6 月の夜のホタル、秋の昼の赤とんぼ、夕方のカラス）が変わる。</p>
+          <p>本物のカルガモは主に夜に食べるが、仕事をする人のそばにいるので、ごはんは朝・昼・夕に遊ぶ人が器を押してあげる形にした。あげなくても罰はない。食べるのは草の種・お米・青菜で、ネギは食べさせない。</p>
+          <p class="label">こうした「本物とどこまで合わせ、どこをデフォルメするか」は、決めたことの記録に 1 件ずつ残している。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">作り方</h2>
+      <div class="points">
+        {
+          points.map((p) => (
+            <article>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap role">
+      <div>
+        <h2 class="dot">Claude Code との分担</h2>
+        <p>
+          遊び・見た目・お金の方針（無料・広告は浮かべる窓に出さない・お金で有利にしない）を開発の決まりに書き、何を足すか・絵がかわいいかを見て決めたのが自分。Claude Code は決まりの中でテストとコードを書き、絵を 1 マスずつ置いた。
+        </p>
+        <p>
+          絵は自分の目だけで決めず、別のエージェント 2 人のレビューを {figures.artReviews} 回重ねた。「長い過眼線は 22 マスだとはちまきに見える」「リボンが十字のひもに見える」のような指摘を受けて直し、そのたびにまた見てもらった。
+        </p>
+      </div>
+      <dl class="figs">
+        <div><dt>テスト</dt><dd>{figures.tests}</dd></div>
+        <div><dt>決めたことの記録</dt><dd>{figures.decisions}</dd></div>
+        <div><dt>絵のレビュー</dt><dd>{figures.artReviews}<small> 回</small></dd></div>
+        <div><dt>使う色</dt><dd>{figures.colors}</dd></div>
+      </dl>
+    </div>
+    <p class="wrap label asof">{figures.asOf} 時点。</p>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">使っている部品</h2>
+      <ul class="stack">{stack.map((s) => <li class="tag">{s}</li>)}</ul>
+      <p class="label credit">公開は Cloudflare Workers の静的ページ。アクセスの記録は IP アドレスもリンク元のパスも残さない。</p>
+    </div>
+  </section>
+
+  <section class="band plane en">
+    <div class="wrap">
+      <h2>In English</h2>
+      <p>
+        Negi Room is a small idle browser game (prototype) meant to float in a corner of your screen while you work. A duck grows Japanese leeks on the windowsill and keeps up to three sticky notes for you, holding one up five minutes before its time. The clock, calendar, sunrise and moon follow the real date and time. The pixel art lives as text grids (one character per pixel, 28 colors) and went through 21 rounds of review by two separate agents: one for facts with sources, one for readability and charm. Built with Claude Code under explicit rules: tests first, layered modules enforced by dependency-cruiser, and every design decision written down.
+      </p>
+      <a class="btn ghost" href={play}>Play</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head .wrap { display: grid; gap: 22px; }
+  h1 { font-size: clamp(36px, 5vw, 52px); }
+  .lede { font-size: 17px; max-width: 42em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 28px; }
+  figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+  .pixel { width: 100%; height: auto; image-rendering: pixelated; }
+
+  .gallery { padding-top: 0; }
+  .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+  .shots .big { grid-column: 1 / -1; }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    margin: 0 0 40px;
+    list-style: none;
+  }
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 14px 18px 14px 14px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    margin-right: 14px;
+  }
+  .flow li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    background: var(--ink);
+    clip-path: polygon(0 0, 50% 0, 50% 25%, 75% 25%, 75% 50%, 100% 50%, 100% 50%, 75% 50%, 75% 75%, 50% 75%, 50% 100%, 0 100%, 0 75%, 25% 75%, 25% 25%, 0 25%);
+  }
+  .flow b { font: 400 18px/1.2 var(--pixel); }
+  .flow span { font-size: 14px; line-height: 1.5; color: var(--sub); }
+
+  .pair { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .note { display: grid; gap: 16px; }
+
+  .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+  .points article { display: grid; gap: 10px; align-content: start; border-top: 2px solid var(--line); padding-top: 16px; }
+  .points h3 { font-size: 20px; }
+
+  .role { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .role > div { display: grid; gap: 16px; }
+  .figs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .figs div { border-top: 2px solid var(--line); padding: 10px 0 6px; }
+  dt { font: 400 13px/1.4 var(--pixel); color: var(--sub); }
+  dd { margin: 0; font: 400 clamp(32px, 3.6vw, 46px)/1.1 var(--pixel); }
+  dd small { font-size: 0.45em; color: var(--sub); }
+  .asof { margin-top: 28px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .credit { margin-top: 20px; }
+  .en .wrap { display: grid; gap: 20px; max-width: 900px; margin-inline: auto; }
+  .en p { color: var(--sub); }
+  .en .btn { justify-self: start; }
+
+  @media (max-width: 900px) {
+    .shots, .pair, .points, .role { grid-template-columns: minmax(0, 1fr); }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
+    .flow li:nth-child(2n)::after { display: none; }
+  }
+  @media (max-width: 480px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li::after { display: none; }
+  }
+</style>

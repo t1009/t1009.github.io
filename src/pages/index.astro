@@ -3,7 +3,9 @@ import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Office from "../components/Office.astro";
 import named from "../assets/massing-render/white_office_eye_corner_named.jpg";
+import negiTitle from "../assets/negi-beya/title.png";
 import { figures, repo } from "../data/massing-render";
+import { figures as negi } from "../data/negi-beya";
 
 const base = import.meta.env.BASE_URL;
 const rules = [
@@ -72,6 +74,26 @@ const rules = [
           <a class="btn" href={`${base}works/massing-render/`}>作品のページへ</a>
         </div>
       </article>
+      <article class="work">
+        <a class="shot frame" href={`${base}works/negi-beya/`}>
+          <Image class="pixel" src={negiTitle} alt="ネギ部屋の題字と、麦わら帽子のカモ・付箋・ネギのドット絵" widths={[600, 1200]} sizes="(min-width: 900px) 58vw, 100vw" />
+        </a>
+        <div class="about">
+          <h3>ネギ部屋</h3>
+          <p>
+            仕事のあいだ、画面の隅にカモの部屋を浮かべておくブラウザの放置ゲーム（試作）。カモがネギを育て、付箋のメモを預かって時刻に知らせる。時計・空・月は本物の日時に合わせ、ドット絵は 1 マスずつ文字で書いて、2 人のレビューを重ねた。
+          </p>
+          <ul class="tags">
+            {["TypeScript", "Vite", "Vitest", "Document PiP", "Cloudflare Workers"].map((t) => <li class="tag">{t}</li>)}
+          </ul>
+          <dl class="figs">
+            <div><dt>テスト</dt><dd>{negi.tests}</dd></div>
+            <div><dt>決めたこと</dt><dd>{negi.decisions}</dd></div>
+            <div><dt>絵のレビュー</dt><dd>{negi.artReviews}<small>回</small></dd></div>
+          </dl>
+          <a class="btn" href={`${base}works/negi-beya/`}>作品のページへ</a>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -120,6 +142,8 @@ const rules = [
   }
   .shot { display: block; transition: transform 0.08s steps(2); }
   .shot:hover { transform: translate(-2px, -2px); }
+  .work + .work { margin-top: clamp(48px, 7vw, 88px); }
+  .pixel { image-rendering: pixelated; }
   .about { display: grid; gap: 18px; }
   .about h3 { font-size: clamp(28px, 3vw, 40px); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }

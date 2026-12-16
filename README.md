@@ -28,6 +28,8 @@ python scripts/make_logo.py        # public/kamo.svg・favicon.svg・apple-touch
 
 作品の画像（`src/assets/massing-render/`）は massing-render の `docs/images/` の写し。見本の物件はすべて架空。
 
+ネギ部屋の画像は、公開中のページ（negi.kamocup.app）を Playwright で動かして撮ったもの。部屋の絵（`public/works/negi-beya/`）は 4 倍で描かれた画面を 160 × 100 マスに戻して置き、`image-rendering: pixelated` で拡大する。題字の絵（`src/assets/negi-beya/title.png`）はネギ部屋の OGP 画像。
+
 ## 書体
 
 - [DotGothic16](https://fonts.google.com/specimen/DotGothic16)（SIL Open Font License 1.1）
