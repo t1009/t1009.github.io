@@ -4,42 +4,42 @@ import Base from "../layouts/Base.astro";
 import Office from "../components/Office.astro";
 import named from "../assets/massing-render/white_office_eye_corner_named.jpg";
 import negiTitle from "../assets/negi-beya/title.png";
-import { figures, repo } from "../data/massing-render";
+import { figures } from "../data/massing-render";
 import { figures as negi } from "../data/negi-beya";
 
 const base = import.meta.env.BASE_URL;
 const rules = [
   {
-    title: "仕様と決まりを先に書く",
-    text: "何を作るかは仕様書に、どう作るかは開発の決まり（AGENTS.md）に書く。設計・部品・段階の分け方は自分で決め、段階ごとに結果を見て次へ進む。",
+    title: "方針と決まりを先に書く",
+    text: "何を作るか、迷ったら何を優先するか、どう作るかを先に文書にして渡す。massing-render は仕様書と開発の決まり、ネギ部屋は遊び・見た目・お金の方針。設計と段階の分け方は自分で決め、結果を見て次へ進む。",
   },
   {
-    title: "正解は手で計算する",
-    text: "面積・建ぺい率・容積率は、手で計算した正解表でテストする。コードの出力を正解にしない。事故は、再現するテストを先に書いてから防ぐ。",
+    title: "正解をコードの外に置く",
+    text: "コードの出力を正解にしない。massing-render の面積・建ぺい率・容積率は手で計算した正解表で、ネギ部屋の絵は本物のカルガモ・ネギ・月と出典つきで照らし合わせる。自分の目だけで決めず、別のエージェントにも見させる。",
   },
   {
-    title: "バグは台帳に残す",
-    text: "直す前に落ちるテストを書き、バグ台帳に「何が・いつ・どう直したか」を残す。判断は ADR に、判断に使う数字は根拠と一緒に一覧にする。",
+    title: "判断と失敗を記録に残す",
+    text: "なぜそう決めたかを 1 件ずつ残す（massing-render の ADR、ネギ部屋の決めたこと）。バグは直す前に落ちるテストを書き、台帳に「何が・いつ・どう直したか」を残す。",
   },
 ];
 ---
 
 <Base
   title="t1009"
-  description="建物の条件から、パースと確かめをつくる道具を書いています。AI エージェント（Claude Code）と、決まりを決めて作っています。"
+  description="建物の条件からパースと確かめをつくる道具と、画面の隅に浮かべておくドット絵のゲームを、AI エージェント（Claude Code）と決まりを決めて作っています。"
 >
   <section class="band hero">
     <div class="wrap grid">
       <div class="copy">
         <p class="label">t1009 の作品</p>
-        <h1>建物の条件から、<br />パースと確かめを<br />つくる道具。</h1>
+        <h1>決まりを書いて、<br />AI エージェントと<br />つくる。</h1>
         <p class="lede">
-          条件ファイルを書けば、法令の確かめと竣工イメージのパースができる。返ってきた手書きの指摘も、図面の寸法も読み戻す。そういう道具を、AI エージェント（Claude Code）と決まりを決めて作っています。
+          建物の条件ファイルから法令の確かめと竣工イメージのパースをつくり、返ってきた手書きの指摘や図面の寸法まで読み戻す道具（massing-render）。仕事のあいだ画面の隅に浮かべておく、ドット絵のカモの部屋（ネギ部屋）。どちらも、先に方針と決まりを書き、AI エージェント（Claude Code）と作っています。
         </p>
-        <p class="en">Tools that turn a building's conditions into perspectives and checks, built with Claude Code by explicit rules.</p>
+        <p class="en">A tool that turns a building's conditions into perspectives and checks, and a small pixel-art idle game, both built with Claude Code under rules written first.</p>
         <div class="actions">
-          <a class="btn" href={`${base}works/massing-render/`}>massing-render を見る</a>
-          <a class="btn ghost" href={repo}>GitHub</a>
+          <a class="btn" href={`${base}#works`}>作品を見る</a>
+          <a class="btn ghost" href="https://github.com/t1009">GitHub</a>
         </div>
       </div>
       <figure class="art">
@@ -113,7 +113,7 @@ const rules = [
           ))
         }
       </ol>
-      <p class="label asof">数字は {figures.asOf} 時点。テストは Blender なしの数（ほかに Blender を使うテストが {figures.blenderTests}）。</p>
+      <p class="label asof">数字は {figures.asOf} 時点。massing-render のテストは Blender なしの数（ほかに Blender を使うテストが {figures.blenderTests}）。</p>
     </div>
   </section>
 </Base>
