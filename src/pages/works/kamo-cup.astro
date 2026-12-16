@@ -1,0 +1,272 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import pick from "../../assets/kamo-cup/race-pick.png";
+import race from "../../assets/kamo-cup/race.png";
+import { figures, play, repo } from "../../data/kamo-cup";
+
+const base = import.meta.env.BASE_URL;
+
+const day = [
+  { step: "0 時に卵", text: "毎日 1 つ届く。得意と性格は隠れている" },
+  { step: "出走", text: "調教・エサ・作戦を選ぶ" },
+  { step: "読み当てる", text: "走りと実況から、得意な陸・水・空を" },
+  { step: "G1 へ", text: "未勝利戦から重賞・G1 をめざす" },
+  { step: "KAMO CUP", text: "G1 を勝ったカモの最後の 1 戦" },
+  { step: "引退カード", text: "「上位〇%」と隠れていた能力が載る" },
+];
+
+const order = [
+  "実マネーを扱わない制約を守れること",
+  "初めて来た人が、登録なし・スマホで 10 秒以内に遊び始められること",
+  "次の日も来たくなること",
+  "結果を SNS に公開したくなること",
+  "既存のサービスにない新しさがあること",
+  "サーバー代の安さ、作りやすさ、直しやすさ",
+];
+
+const points = [
+  {
+    title: "方針を文書にして、エージェントに判断させる",
+    text: "だれに向けたゲームか、迷ったときの優先順位、成功の物差し（次の日も来る人の割合）、絶対に守る制約を開発の決まりに書いた。エージェントはそれに沿って自分で判断して進め、決めたことを「決めたこと・ほかの選択肢・選んだ理由」で 1 件ずつ記録する。",
+    code: "AGENTS.md",
+  },
+  {
+    title: "お金を賭けない",
+    text: "賭けるのは無料で配るポイントだけ。ポイントの販売・換金・景品・ユーザー間の譲渡・ガチャは作らない。毎時 0 分の予想レースは、当てた人が少ないほど配当が高い（パリミュチュエルの考え方）。",
+    code: "src/core",
+  },
+  {
+    title: "レースは、種から再現できる",
+    text: "レースは乱数の種から決まるシミュレーション。画面とサーバーが同じ計算をし、同じ結果になる。決まりには版を持たせ（いま 12 版）、新しい決まりは次の週から。前の日のレースは、前の決まりのまま同じに再現する。",
+    code: "src/core/duckrules.ts",
+  },
+  {
+    title: "バランスは、測ってから決める",
+    text: "数千羽を自動で育てて走らせ、作戦ごとの勝ちやすさ、未勝利のまま引退する割合、逆転の割合を測る。でたらめに選ぶ人と、得意を読めた人（本当の能力を知っている人）の勝ち方も比べる。",
+    code: "scripts/duck-race-feel.ts",
+  },
+  {
+    title: "ドット絵は、1 ピクセルずつのデータから",
+    text: "絵はすべて、1 ピクセルずつ置いた文字の格子から Canvas と SVG で描く。キャラクターは 16〜32 マス、色は限ったパレットを 1 か所で決め、整数倍で拡大する。ボタン・枠・シェアのカード・OGP 画像まで同じ作り。画像生成 AI は使わない。",
+    code: "assets",
+  },
+  {
+    title: "決まりは、機械で見張る",
+    text: "型・書き方・整形・コピペ・使っていないコード・層の境目を、コミットのたびに流し、通らないとコミットできない。eslint-disable を使わない、説明コメントは日本語、などの決まりもテストで確かめる。コードを変えたコミットの前には、別のエージェントにレビューを頼む。",
+    code: "tests/conventions.test.ts",
+  },
+];
+
+const stack = ["TypeScript", "Canvas・SVG", "PWA", "Cloudflare Workers", "Hono", "D1（SQLite）", "Vitest", "Playwright", "ESLint（typescript-eslint strict）", "Prettier", "dependency-cruiser", "knip", "jscpd", "lefthook"];
+---
+
+<Base
+  title="KAMO CUP — t1009"
+  description="ドット絵のカモを育てて走らせる、お金を賭けないブラウザゲーム。登録なし・スマホで、卵をタップしてから 10 秒で 1 戦目が走る。"
+>
+  <section class="band head">
+    <div class="wrap">
+      <p class="label"><a href={`${base}#works`}>作品</a> / KAMO CUP</p>
+      <h1>KAMO CUP</h1>
+      <p class="lede">
+        ドット絵のカモを育てて走らせる、お金を賭けないブラウザゲーム。毎日 0 時に卵が届き、隠れた得意（陸・水・空）と性格を走りから読み当てて、その日のうちに未勝利戦から G1、最後の 1 戦「KAMO CUP」をめざす。登録なし・スマホで、卵をタップしてから 10 秒で 1 戦目が走る。
+      </p>
+      <div class="actions">
+        <a class="btn" href={play}>遊ぶ（kamocup.app）</a>
+        <a class="btn ghost" href={repo}>GitHub のリポジトリ</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band gallery">
+    <div class="wrap shots">
+      <figure class="phone">
+        <Image class="frame" src={pick} alt="出走前の画面。今日の 1 戦目・未勝利戦、おすすめで決めるボタン、出るレースのコース、調教の札" widths={[390, 780]} sizes="(min-width: 900px) 22vw, 50vw" />
+        <figcaption class="label">出走前。1 戦目は、おすすめで決めて「出走！」だけ</figcaption>
+      </figure>
+      <figure class="phone">
+        <Image class="frame" src={race} alt="レースの画面。屋上から飛び立つコースの水の区間を、番号の札を付けたカモが泳ぐ。下に実況" widths={[390, 780]} sizes="(min-width: 900px) 22vw, 50vw" />
+        <figcaption class="label">レース。空・水・陸の区間と、実況から得意を読む</figcaption>
+      </figure>
+      <div class="cards">
+        <figure>
+          <img class="frame pixel" src={`${base}works/kamo-cup/card.gif`} alt="引退カード。王冠のカモ、KAMO CUP 優勝、戦績、500 羽の中で上位 1%、まぼろしのカモ" width="1200" height="630" loading="lazy" />
+          <figcaption class="label">引退カード。「上位〇%」と、隠れていた得意・わざが載る</figcaption>
+        </figure>
+        <figure>
+          <img class="frame pixel" src={`${base}works/kamo-cup/og.png`} alt="KAMO CUP の題字と「お金を賭けない、ドット絵のカモレース」、ゴールに向かって走るカモたち" width="1200" height="630" loading="lazy" />
+          <figcaption class="label">共有したときの絵（OGP）も、同じドット絵で描く</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap">
+      <h2 class="dot">1 日 1 羽</h2>
+      <ol class="flow">
+        {
+          day.map((d) => (
+            <li>
+              <b>{d.step}</b>
+              <span>{d.text}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="pair">
+        <div>
+          <h3>迷ったら、この順で決める</h3>
+          <ol class="order">{order.map((o) => <li>{o}</li>)}</ol>
+        </div>
+        <div class="note">
+          <p>いちばん大事に見る数字は「次の日も来る人の割合」。機能を足すかどうかは、その数字で困っているところかで決め、エサの種類や作戦などは、何戦か走った人に段階的に出す。最初の画面には足さない。</p>
+          <p class="label">開発の決まり（AGENTS.md）に書いて、エージェントに渡している。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">作り方</h2>
+      <div class="points">
+        {
+          points.map((p) => (
+            <article>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+              <a class="label" href={`${repo}/${p.code.includes(".") ? "blob" : "tree"}/main/${p.code}`}>{p.code}</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="band plane">
+    <div class="wrap role">
+      <div>
+        <h2 class="dot">Claude Code との分担</h2>
+        <p>
+          企画・遊んでの判断・優先順位を決めたのが自分。コードのほとんどは Claude Code が書いた。確認を求める場面を決まりに書いておき、それ以外は決まりと優先順位に沿って、エージェントが自分で判断して進める形にした。
+        </p>
+        <p>
+          そのかわり、判断はすべて記録に残させ、決まりはテストと道具で機械的に見張り、コードの変更は別のエージェントにレビューさせる。任せる範囲を広げるほど、あとから確かめられる形にしておく。
+        </p>
+      </div>
+      <dl class="figs">
+        <div><dt>卵から 1 戦目まで</dt><dd>{figures.seconds}<small> 秒</small></dd></div>
+        <div><dt>ユニットテスト</dt><dd>{figures.tests}<small> 件ほど</small></dd></div>
+        <div><dt>決めたことの記録</dt><dd>{figures.decisions}<small> 件ほど</small></dd></div>
+        <div><dt>レースの決まりの版</dt><dd>{figures.ruleVersions}</dd></div>
+      </dl>
+    </div>
+    <p class="wrap label asof">{figures.asOf} 時点。決めたことの記録は公開していない。</p>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 class="dot">使っている部品</h2>
+      <ul class="stack">{stack.map((s) => <li class="tag">{s}</li>)}</ul>
+      <p class="label credit">音楽は魔王魂、効果音はこんとどぅふぇ・イワシロ音楽素材。素材のファイルは規約で再配布できないので、リポジトリには入れていない（なくても合成した音で鳴る）。</p>
+    </div>
+  </section>
+
+  <section class="band plane en">
+    <div class="wrap">
+      <h2>In English</h2>
+      <p>
+        KAMO CUP is a pixel-art browser game where you raise and race ducks, with no real money involved. A new egg arrives every day at midnight; each duck's strengths (land, water, air) and temperament are hidden, and you read them from how it races, climbing from maiden races to a G1 and the final race, the KAMO CUP. No sign-up: on a phone, the first race starts about ten seconds after you tap the egg. Races are seeded, reproducible simulations with versioned rules. Most of the code was written by Claude Code, working on its own from a written brief with an explicit priority order, every decision logged, rules enforced by tests and linters, and every code change reviewed by a separate agent.
+      </p>
+      <div class="actions">
+        <a class="btn ghost" href={play}>Play</a>
+        <a class="btn ghost" href={repo}>GitHub</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head .wrap { display: grid; gap: 22px; }
+  h1 { font-size: clamp(36px, 5vw, 52px); }
+  .lede { font-size: 17px; max-width: 42em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 16px; }
+  h2 { font-size: clamp(26px, 3vw, 36px); margin-bottom: 28px; }
+  figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+  .pixel { width: 100%; height: auto; image-rendering: pixelated; }
+
+  .gallery { padding-top: 0; }
+  .shots { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 5fr); gap: 28px 24px; align-items: start; }
+  .cards { display: grid; gap: 28px; }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding: 0;
+    margin: 0 0 48px;
+    list-style: none;
+  }
+  .flow li {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 14px 18px 14px 14px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    margin-right: 14px;
+  }
+  .flow li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -16px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    background: var(--ink);
+    clip-path: polygon(0 0, 50% 0, 50% 25%, 75% 25%, 75% 50%, 100% 50%, 100% 50%, 75% 50%, 75% 75%, 50% 75%, 50% 100%, 0 100%, 0 75%, 25% 75%, 25% 25%, 0 25%);
+  }
+  .flow b { font: 400 17px/1.2 var(--pixel); }
+  .flow span { font-size: 14px; line-height: 1.5; color: var(--sub); }
+
+  .pair { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
+  .pair h3 { font-size: 20px; margin-bottom: 14px; }
+  .order { margin: 0; padding: 0; list-style: none; counter-reset: o; display: grid; gap: 0; }
+  .order li { counter-increment: o; display: grid; grid-template-columns: 2.2em 1fr; gap: 10px; padding: 10px 0; border-top: 2px solid var(--line); }
+  .order li::before { content: counter(o); font: 400 20px/1.2 var(--pixel); }
+  .note { display: grid; gap: 16px; }
+
+  .points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+  .points article { display: grid; gap: 10px; align-content: start; border-top: 2px solid var(--line); padding-top: 16px; }
+  .points h3 { font-size: 20px; }
+  .points a { overflow-wrap: anywhere; }
+
+  .role { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+  .role > div { display: grid; gap: 16px; }
+  .figs { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .figs div { border-top: 2px solid var(--line); padding: 10px 0 6px; }
+  dt { font: 400 13px/1.4 var(--pixel); color: var(--sub); }
+  dd { margin: 0; font: 400 clamp(32px, 3.6vw, 46px)/1.1 var(--pixel); }
+  dd small { font-size: 0.4em; color: var(--sub); }
+  .asof { margin-top: 28px; }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; list-style: none; }
+  .credit { margin-top: 20px; }
+  .en .wrap { display: grid; gap: 20px; max-width: 900px; margin-inline: auto; }
+  .en p { color: var(--sub); }
+
+  @media (max-width: 900px) {
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards { grid-column: 1 / -1; }
+    .pair, .points, .role { grid-template-columns: minmax(0, 1fr); }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 0; }
+    .flow li:nth-child(2n)::after { display: none; }
+  }
+  @media (max-width: 480px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li::after { display: none; }
+  }
+</style>

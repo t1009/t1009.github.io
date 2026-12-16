@@ -6,6 +6,7 @@ import named from "../assets/massing-render/white_office_eye_corner_named.jpg";
 import negiTitle from "../assets/negi-beya/title.png";
 import { figures } from "../data/massing-render";
 import { figures as negi } from "../data/negi-beya";
+import { figures as kamo } from "../data/kamo-cup";
 
 const base = import.meta.env.BASE_URL;
 const rules = [
@@ -72,6 +73,26 @@ const rules = [
             <div><dt>段階</dt><dd>{figures.stage}<small>/{figures.stages}</small></dd></div>
           </dl>
           <a class="btn" href={`${base}works/massing-render/`}>作品のページへ</a>
+        </div>
+      </article>
+      <article class="work">
+        <a class="shot frame" href={`${base}works/kamo-cup/`}>
+          <img class="pixel" src={`${base}works/kamo-cup/og.png`} alt="KAMO CUP の題字と「お金を賭けない、ドット絵のカモレース」、ゴールに向かって走るカモたち" width="1200" height="630" loading="lazy" />
+        </a>
+        <div class="about">
+          <h3>KAMO CUP</h3>
+          <p>
+            ドット絵のカモを育てて走らせる、お金を賭けないブラウザゲーム。毎日 0 時に届く卵から、隠れた得意を走りで読み当てて G1 をめざす。方針と優先順位を文書にして、Claude Code に判断させて作った。
+          </p>
+          <ul class="tags">
+            {["TypeScript", "Cloudflare Workers", "Hono", "D1", "Vitest", "Playwright"].map((t) => <li class="tag">{t}</li>)}
+          </ul>
+          <dl class="figs">
+            <div><dt>1 戦目まで</dt><dd>{kamo.seconds}<small>秒</small></dd></div>
+            <div><dt>テスト（約）</dt><dd>{kamo.tests}</dd></div>
+            <div><dt>決めたこと（約）</dt><dd>{kamo.decisions}</dd></div>
+          </dl>
+          <a class="btn" href={`${base}works/kamo-cup/`}>作品のページへ</a>
         </div>
       </article>
       <article class="work">
@@ -143,7 +164,7 @@ const rules = [
   .shot { display: block; transition: transform 0.08s steps(2); }
   .shot:hover { transform: translate(-2px, -2px); }
   .work + .work { margin-top: clamp(48px, 7vw, 88px); }
-  .pixel { image-rendering: pixelated; }
+  .pixel { display: block; width: 100%; height: auto; image-rendering: pixelated; }
   .about { display: grid; gap: 18px; }
   .about h3 { font-size: clamp(28px, 3vw, 40px); }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
